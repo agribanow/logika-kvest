@@ -138,6 +138,23 @@ input.nick:focus{border-color:var(--lav);}
 .say:active{transform:scale(.92);}
 select.voice{width:100%;font-family:'Nunito',sans-serif;font-weight:700;font-size:.95rem;padding:12px;border-radius:14px;border:3px solid #E8E2F7;color:var(--ink);background:#fff;margin-top:8px;}
 
+/* new young mechanics */
+.opt{position:relative;}
+.opt.mini{font-size:1.5rem;padding:12px 4px;}
+.memo{display:grid;gap:10px;margin-top:12px;}
+.mcard{background:var(--lav);border:none;border-radius:16px;font-size:1.9rem;height:74px;cursor:pointer;box-shadow:0 4px 0 var(--lav-dark);color:#fff;font-family:'Nunito',sans-serif;}
+.mcard:active{transform:scale(.95);}
+.mcard.up{background:#fff;border:3px solid var(--lav);box-shadow:none;color:inherit;}
+.mcard.found{background:#E9FBF1;border:3px solid var(--mint);box-shadow:none;animation:pop .35s ease;}
+.maze{display:grid;gap:0;max-width:320px;margin:12px auto 4px;background:#F6F3FD;border-radius:14px;padding:8px;}
+.mzc{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border:0 solid var(--lav);box-sizing:border-box;}
+.pad{text-align:center;margin-top:10px;}
+.padrow{display:flex;justify-content:center;gap:12px;margin-top:8px;}
+.padb{background:#fff;border:3px solid #E8E2F7;border-radius:16px;font-size:1.45rem;width:66px;height:56px;cursor:pointer;box-shadow:0 4px 0 #ddd6f0;}
+.padb:active{transform:translateY(3px);box-shadow:none;}
+.num{position:absolute;top:-9px;right:-9px;background:var(--mint);color:#fff;border-radius:50%;width:27px;height:27px;font-size:.9rem;display:flex;align-items:center;justify-content:center;font-weight:800;box-shadow:0 2px 4px rgba(0,0,0,.15);}
+.shadow{filter:brightness(0);opacity:.82;}
+
 /* celebration */
 .celebrate{text-align:center;padding:26px 16px;}
 .bigprize{font-size:5rem;animation:pop .6s ease;}
@@ -316,13 +333,108 @@ const WORDSETS=[
 ];
 const NAMES=['Аня','Тарас','Оля','Максим','Соня','Іван','Марійка','Богдан'];
 const THINGS=['цукерок','наліпок','іграшок','кульок','книжок'];
+/* data for new young tasks */
+const SND=[['🐱','мяу-мяу'],['🐶','гав-гав'],['🐮','му-у-у'],['🐸','ква-ква'],['🐔','ко-ко-ко'],['🐑','бе-е-е'],['🦆','кря-кря'],['🐷','хрю-хрю'],['🐴','і-го-го'],['🐝','ж-ж-ж']];
+const LPAIRS=[
+ {q:'Що потрібно, коли йде дощ?',a:'☂️',d:['🕶️','⚽','🎈','🧸']},
+ {q:'Хто любить моркву?',a:'🐰',d:['🐱','🐟','🐸','🦁']},
+ {q:'Хто любить кісточку?',a:'🐶',d:['🐰','🐝','🐟','🐔']},
+ {q:'Що вдягаємо, коли холодно?',a:'🧤',d:['🩳','🕶️','🎈','⚽']},
+ {q:'Хто живе у воді?',a:'🐟',d:['🐱','🐶','🐔','🐰']},
+ {q:'Хто вміє літати?',a:'🦋',d:['🐟','🐢','🐌','🐷']},
+ {q:'Що світить уночі?',a:'🌙',d:['☀️','🌈','☁️','🌸']},
+ {q:'Що світить удень і гріє?',a:'☀️',d:['🌙','⭐','🌧️','❄️']},
+ {q:'Чим їмо суп?',a:'🥄',d:['🔨','✂️','🖍️','🪥']},
+ {q:'Хто дає молоко?',a:'🐮',d:['🐱','🐔','🐟','🦁']},
+ {q:'Що росте на дереві?',a:'🍎',d:['🥕','🍞','🧀','⚽']},
+ {q:'Чим малюємо?',a:'🖍️',d:['🥄','🔨','🧦','🪥']},
+ {q:'Чим чистимо зубки?',a:'🪥',d:['🥄','🖍️','✂️','🔨']},
+ {q:'Що потрібно, щоб різати папір?',a:'✂️',d:['🥄','🪥','🔨','🖍️']}
+];
+const SEQS=[['🥚','🐣','🐔'],['🌰','🌱','🌳'],['🌑','🌗','🌕'],['👶','🧒','🧑'],['☁️','🌧️','🌈']];
+const TAPCATS={fruits:'усіх фруктів',animals:'усіх тваринок',insects:'усіх комашок',flowers:'усіх квіточок',toys:'усіх іграшок',food:'усіх смаколиків'};
+const TAPEXCL={fruits:['food'],food:['fruits'],animals:['insects','sea'],insects:['animals','sea'],flowers:[],toys:[]};
+
+function genMaze(r,W,H){
+  const cells=[];
+  for(let y=0;y<H;y++){cells.push([]);for(let x=0;x<W;x++)cells[y].push({t:1,r:1,b:1,l:1,v:0});}
+  const st=[[0,0]];cells[0][0].v=1;
+  while(st.length){
+    const xy=st[st.length-1],x=xy[0],y=xy[1];
+    const dirs=sh(r,[[0,-1,'t','b'],[1,0,'r','l'],[0,1,'b','t'],[-1,0,'l','r']]);
+    let moved=false;
+    for(const d of dirs){
+      const nx=x+d[0],ny=y+d[1];
+      if(nx>=0&&ny>=0&&nx<W&&ny<H&&!cells[ny][nx].v){
+        cells[y][x][d[2]]=0;cells[ny][nx][d[3]]=0;cells[ny][nx].v=1;
+        st.push([nx,ny]);moved=true;break;
+      }
+    }
+    if(!moved)st.pop();
+  }
+  return cells;
+}
 
 /* ================= YOUNG (3-6) tasks ================= */
 function genYoung(level,r,used){
   const t=level<=20?0:(level<=60?1:2);
-  const types=['odd','pattern','count','same','more','color','big'].filter(x=>!used.includes(x));
+  const types=['odd','pattern','count','same','more','color','big','memo','maze','tapall','order','shadow','hide','sound','lpair'].filter(x=>!used.includes(x));
   const type=pk(r,types);
   used.push(type);
+  if(type==='memo'){
+    const es=sh(r,POOLS[pk(r,POOLNAMES)]).slice(0,3+(t>0?1:0));
+    return {kind:'memo',q:'Знайди пари! 🧩',say:'Знайди однакові картки! Перевертай по дві.',cards:sh(r,es.concat(es))};
+  }
+  if(type==='maze'){
+    const size=4+t;
+    return {kind:'maze',q:'Доведи друга до печива! 🍪',say:'Допоможи другу дійти до печива! Натискай стрілочки.',size:size,walls:genMaze(r,size,size)};
+  }
+  if(type==='tapall'){
+    const key=pk(r,Object.keys(TAPCATS));
+    const targets=sh(r,POOLS[key]).slice(0,2+t);
+    let others=[];
+    POOLNAMES.forEach(n=>{if(n!==key&&TAPEXCL[key].indexOf(n)<0)others=others.concat(POOLS[n]);});
+    const items=sh(r,targets.map(e=>({e:e,ok:true})).concat(sh(r,others).slice(0,4+t).map(e=>({e:e,ok:false}))));
+    return {kind:'tapall',q:'Торкнись '+TAPCATS[key]+'!',say:'Торкнись '+TAPCATS[key]+'! Знайди їх усіх.',items:items};
+  }
+  if(type==='order'){
+    if(r()<0.4){
+      const em=pk(r,POOLS[pk(r,POOLNAMES)]);
+      const sizes=[1.2,2.1,3.1];
+      const steps=sizes.map(s=>'<span style="font-size:'+s+'rem;line-height:1">'+em+'</span>');
+      return {kind:'order',q:'Від найменшого до найбільшого!',say:'Натискай по черзі: спочатку найменший, потім більший, потім найбільший!',steps:steps,disp:sh(r,[0,1,2])};
+    }
+    const seq=pk(r,SEQS);
+    return {kind:'order',q:'Що спочатку, що потім? 🔢',say:'Розстав по порядку! Натисни те, що було спочатку, потім те, що далі.',steps:seq.slice(),disp:sh(r,[0,1,2])};
+  }
+  if(type==='shadow'){
+    const pool=sh(r,POOLS[pk(r,POOLNAMES)]);
+    const target=pool[0];
+    const opts=sh(r,pool.slice(0,3+(t>0?1:0)));
+    return {q:'Чия це тінь? 🌑',say:'Подивись на тінь. Чия вона?',
+      board:'<span class="shadow" style="font-size:3.6rem">'+target+'</span>',
+      opts:opts.map(e=>({l:e,ok:e===target}))};
+  }
+  if(type==='hide'){
+    const pool=sh(r,POOLS[pk(r,POOLNAMES)]);
+    const field=pool[0],target=pool[1];
+    const n=8+t*4;
+    const idx=ri(r,0,n-1);
+    const opts=[];
+    for(let i=0;i<n;i++)opts.push({l:i===idx?target:field,ok:i===idx});
+    return {q:'Хто тут сховався? 🔎',say:'Один малюнок не такий, як усі! Знайди його.',opts:opts,gcols:4};
+  }
+  if(type==='sound'){
+    const set=sh(r,SND).slice(0,3+(t>0?1:0));
+    const ans=set[0];
+    return {q:'Хто каже «'+ans[1]+'»? 🔊',say:'Хто так каже: '+ans[1]+'?',
+      opts:sh(r,set).map(s=>({l:s[0],ok:s[0]===ans[0]}))};
+  }
+  if(type==='lpair'){
+    const it=pk(r,LPAIRS);
+    const opts=sh(r,[it.a].concat(sh(r,it.d).slice(0,2+(t>0?1:0))));
+    return {q:it.q,say:it.q,opts:opts.map(e=>({l:e,ok:e===it.a}))};
+  }
   if(type==='odd'){
     const [a,b]=sh(r,POOLNAMES);
     const n=3+t;
@@ -659,14 +771,17 @@ function renderTask(){
     return;
   }
 
+  if(t.kind){renderCustom(t,head,p);return;}
+
   const cols=t.cols===1?'':' c2';
+  const colsStyle=t.gcols?' style="grid-template-columns:repeat('+t.gcols+',1fr)"':'';
   G.say=t.say||(t.q+(t.board&&!t.board.includes('mgrid')?'. '+t.board:''));
   app.innerHTML=head+
     '<div class="card">'+
       '<div class="qtext"'+(t.qsmall?' style="font-size:1.05rem"':'')+'>'+t.q+' <button class="say" onclick="sayQ()">🔊</button></div>'+
       (t.board?'<div class="board">'+t.board+'</div>':'')+
-      '<div class="opts'+cols+'">'+t.opts.map((o,i)=>
-        '<button class="opt'+(o.text?' text':'')+'" id="opt'+i+'" onclick="answer('+i+')">'+o.l+'</button>'
+      '<div class="opts'+(t.gcols?'':cols)+'"'+colsStyle+'>'+t.opts.map((o,i)=>
+        '<button class="opt'+(o.text?' text':'')+(t.gcols?' mini':'')+'" id="opt'+i+'" onclick="answer('+i+')">'+o.l+'</button>'
       ).join('')+'</div>'+
     '</div>'+
     '<div class="mascot-row"><span class="mascot sm" id="mas">'+p.mascot+'</span>'+
@@ -676,30 +791,141 @@ function renderTask(){
 }
 window.sayQ=function(){if(G&&G.say)speak(G.say);};
 
+/* ---------- custom interactive tasks ---------- */
+function renderCustom(t,head,p){
+  G.say=t.say||t.q;
+  let inner='';
+  if(t.kind==='memo'){
+    G.st={open:[],found:{},lock:false};
+    inner='<div class="memo" style="grid-template-columns:repeat('+(t.cards.length>6?4:3)+',1fr)">'+
+      t.cards.map(function(e,i){return '<button class="mcard" id="mc'+i+'" onclick="memoTap('+i+')">❔</button>';}).join('')+'</div>';
+  }else if(t.kind==='maze'){
+    G.st={x:0,y:0};
+    inner='<div id="mzwrap"></div>'+
+      '<div class="pad"><button class="padb" onclick="mzMove(0,-1)">⬆️</button>'+
+      '<div class="padrow"><button class="padb" onclick="mzMove(-1,0)">⬅️</button>'+
+      '<button class="padb" onclick="mzMove(0,1)">⬇️</button>'+
+      '<button class="padb" onclick="mzMove(1,0)">➡️</button></div></div>';
+  }else if(t.kind==='tapall'){
+    G.st={left:t.items.filter(function(x){return x.ok;}).length};
+    inner='<div class="opts" style="grid-template-columns:repeat(3,1fr)">'+
+      t.items.map(function(o,i){return '<button class="opt mini" id="ta'+i+'" onclick="tapAll('+i+')">'+o.e+'</button>';}).join('')+'</div>';
+  }else if(t.kind==='order'){
+    G.st={next:0};
+    inner='<div class="opts" style="grid-template-columns:repeat('+t.disp.length+',1fr)">'+
+      t.disp.map(function(si,i){return '<button class="opt ordbtn" id="or'+i+'" onclick="ordTap('+i+')">'+t.steps[si]+'</button>';}).join('')+'</div>';
+  }
+  app.innerHTML=head+
+    '<div class="card"><div class="qtext">'+t.q+' <button class="say" onclick="sayQ()">🔊</button></div>'+inner+'</div>'+
+    '<div class="mascot-row"><span class="mascot sm" id="mas">'+p.mascot+'</span><div class="bubble" id="bub">Ти зможеш!</div></div>';
+  if(t.kind==='maze')drawMaze();
+  G.locked=false;
+  if(p.age==='kids')setTimeout(function(){speak(G.say);},120);
+}
+
+function taskGood(){
+  G.locked=true;
+  const bub=document.getElementById('bub'),mas=document.getElementById('mas');
+  const ph=rnd(PRAISE);
+  if(bub)bub.textContent=ph;
+  if(mas)mas.classList.add('dance');
+  sndGood();
+  if(cur().age==='kids')speak(ph);
+  setTimeout(function(){
+    G.ti++;G.memPhase=0;
+    if(G.ti>=G.tasks.length)finishLevel();else renderTask();
+  },1000);
+}
+function taskOops(el){
+  sndBad();
+  const bub=document.getElementById('bub');
+  const ph=rnd(OOPS);
+  if(bub)bub.textContent=ph;
+  if(cur().age==='kids')speak(ph);
+  if(el){el.classList.add('bad');setTimeout(function(){el.classList.remove('bad');},450);}
+}
+
+window.memoTap=function(i){
+  if(!G||G.locked||G.st.lock)return;
+  const t=G.tasks[G.ti];
+  if(G.st.found[i]||G.st.open.indexOf(i)>=0)return;
+  const b=document.getElementById('mc'+i);
+  b.textContent=t.cards[i];b.classList.add('up');
+  G.st.open.push(i);
+  if(G.st.open.length===2){
+    const a=G.st.open[0],c=G.st.open[1];
+    if(t.cards[a]===t.cards[c]){
+      G.st.found[a]=true;G.st.found[c]=true;G.st.open=[];
+      document.getElementById('mc'+a).classList.add('found');
+      document.getElementById('mc'+c).classList.add('found');
+      beep(700,.1);
+      if(Object.keys(G.st.found).length===t.cards.length)taskGood();
+    }else{
+      G.st.lock=true;beep(250,.15,'triangle');
+      setTimeout(function(){
+        [a,c].forEach(function(j){const x=document.getElementById('mc'+j);if(x){x.textContent='❔';x.classList.remove('up');}});
+        G.st.open=[];G.st.lock=false;
+      },850);
+    }
+  }
+};
+
+function drawMaze(){
+  const t=G.tasks[G.ti],p=cur();
+  const w=document.getElementById('mzwrap');if(!w)return;
+  const fs=t.size>5?'1.15rem':'1.4rem';
+  let h='<div class="maze" style="grid-template-columns:repeat('+t.size+',1fr);font-size:'+fs+'">';
+  for(let y=0;y<t.size;y++)for(let x=0;x<t.size;x++){
+    const c=t.walls[y][x];
+    const content=(x===G.st.x&&y===G.st.y)?p.mascot:((x===t.size-1&&y===t.size-1)?'🍪':'');
+    h+='<div class="mzc" style="border-top-width:'+(c.t?3:0)+'px;border-right-width:'+(c.r?3:0)+'px;border-bottom-width:'+(c.b?3:0)+'px;border-left-width:'+(c.l?3:0)+'px">'+content+'</div>';
+  }
+  h+='</div>';w.innerHTML=h;
+}
+window.mzMove=function(dx,dy){
+  if(!G||G.locked)return;
+  const t=G.tasks[G.ti];
+  const c=t.walls[G.st.y][G.st.x];
+  const key=dx===1?'r':(dx===-1?'l':(dy===1?'b':'t'));
+  if(c[key]){beep(200,.08);return;}
+  G.st.x+=dx;G.st.y+=dy;beep(500,.05);drawMaze();
+  if(G.st.x===t.size-1&&G.st.y===t.size-1)taskGood();
+};
+
+window.tapAll=function(i){
+  if(!G||G.locked)return;
+  const t=G.tasks[G.ti];
+  const b=document.getElementById('ta'+i);
+  if(!b||b.classList.contains('good'))return;
+  if(t.items[i].ok){
+    b.classList.add('good');beep(650,.08);
+    G.st.left--;
+    if(G.st.left===0)taskGood();
+  }else taskOops(b);
+};
+
+window.ordTap=function(i){
+  if(!G||G.locked)return;
+  const t=G.tasks[G.ti];
+  const b=document.getElementById('or'+i);
+  if(!b||b.classList.contains('good'))return;
+  if(t.disp[i]===G.st.next){
+    b.classList.add('good');
+    b.innerHTML=t.steps[t.disp[i]]+'<span class="num">'+(G.st.next+1)+'</span>';
+    beep(600+G.st.next*120,.09);
+    G.st.next++;
+    if(G.st.next===t.steps.length)taskGood();
+  }else taskOops(b);
+};
+
 window.answer=function(i){
   if(!G||G.locked)return;
   const t=G.tasks[G.ti];
   const btn=document.getElementById('opt'+i);
-  const bub=document.getElementById('bub');
-  const mas=document.getElementById('mas');
   if(t.opts[i].ok){
-    G.locked=true;
-    btn.classList.add('good');sndGood();
-    const ph=rnd(PRAISE);
-    if(bub)bub.textContent=ph;
-    if(mas)mas.classList.add('dance');
-    if(cur().age==='kids')speak(ph);
-    setTimeout(function(){
-      G.ti++;G.memPhase=0;
-      if(G.ti>=G.tasks.length)finishLevel();else renderTask();
-    },900);
-  }else{
-    btn.classList.add('bad');sndBad();
-    const ph=rnd(OOPS);
-    if(bub)bub.textContent=ph;
-    if(cur().age==='kids')speak(ph);
-    setTimeout(function(){btn.classList.remove('bad');},450);
-  }
+    btn.classList.add('good');
+    taskGood();
+  }else taskOops(btn);
 };
 
 function finishLevel(){
