@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Логіка-Квест 🧠</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sky1:#8ED1FC; --sky2:#DFF6E9;
+  --card:#FFFFFF;
+  --ink:#3A2E5C;
+  --ink-soft:#7A6FA0;
+  --coral:#FF6B6B; --coral-dark:#E04F4F;
+  --sunny:#FFC93C; --sunny-dark:#E0A81B;
+  --mint:#4CD98A; --mint-dark:#2FB56C;
+  --lav:#B79CFF; --lav-dark:#9678E8;
+  --shadow:0 10px 30px rgba(58,46,92,.14);
+  --r:24px;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;}
+body{
+  font-family:'Nunito',system-ui,sans-serif; color:var(--ink);
+  min-height:100vh;
+  background:linear-gradient(180deg,var(--sky1) 0%,var(--sky2) 100%);
+  background-attachment:fixed;
+  overflow-x:hidden;
+}
+body::before,body::after{
+  content:''; position:fixed; border-radius:50%; filter:blur(2px); z-index:0; pointer-events:none;
+  background:rgba(255,255,255,.55);
+}
+body::before{width:280px;height:110px;top:8%;left:-60px;box-shadow:60px 25px 0 30px rgba(255,255,255,.45);}
+body::after{width:220px;height:90px;top:20%;right:-70px;box-shadow:-50px 30px 0 20px rgba(255,255,255,.4);}
+#app{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:18px 16px 40px;}
+h1,h2,.display{font-family:'Comfortaa',cursive;font-weight:700;}
+h1{font-size:1.7rem;margin:.2em 0;}
+h2{font-size:1.25rem;margin:.2em 0;}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:20px;margin:14px 0;}
+.center{text-align:center;}
+.muted{color:var(--ink-soft);font-weight:600;}
+.small{font-size:.85rem;}
+
+/* chunky buttons */
+.btn{
+  display:inline-block;border:none;cursor:pointer;font-family:'Nunito',sans-serif;font-weight:800;
+  font-size:1.05rem;color:#fff;background:var(--coral);border-radius:18px;padding:14px 22px;
+  box-shadow:0 5px 0 var(--coral-dark);transition:transform .08s, box-shadow .08s;
+  user-select:none; width:100%; margin:6px 0;
+}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--coral-dark);}
+.btn.mint{background:var(--mint);box-shadow:0 5px 0 var(--mint-dark);}
+.btn.mint:active{box-shadow:0 1px 0 var(--mint-dark);}
+.btn.sunny{background:var(--sunny);box-shadow:0 5px 0 var(--sunny-dark);color:#5c4400;}
+.btn.sunny:active{box-shadow:0 1px 0 var(--sunny-dark);}
+.btn.lav{background:var(--lav);box-shadow:0 5px 0 var(--lav-dark);}
+.btn.lav:active{box-shadow:0 1px 0 var(--lav-dark);}
+.btn.ghost{background:#fff;color:var(--ink-soft);box-shadow:0 5px 0 #ddd6f0;font-weight:700;}
+.btn.ghost:active{box-shadow:0 1px 0 #ddd6f0;}
+.btn.big{font-size:1.25rem;padding:18px 26px;}
+
+/* header */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px;}
+.chip{background:#fff;border-radius:999px;padding:8px 14px;font-weight:800;box-shadow:var(--shadow);display:flex;align-items:center;gap:8px;font-size:.95rem;}
+.chip .em{font-size:1.2rem;}
+.iconbtn{background:#fff;border:none;border-radius:14px;width:42px;height:42px;font-size:1.2rem;cursor:pointer;box-shadow:var(--shadow);}
+
+/* mascot */
+.mascot{font-size:4.2rem;display:inline-block;animation:bob 2.6s ease-in-out infinite;filter:drop-shadow(0 6px 8px rgba(58,46,92,.18));}
+.mascot.dance{animation:dance .55s ease-in-out infinite;}
+.mascot.sm{font-size:2.4rem;}
+.bubble{
+  position:relative;background:#fff;border-radius:18px;padding:12px 16px;box-shadow:var(--shadow);
+  font-weight:700;display:inline-block;max-width:100%;
+}
+.bubble::after{content:'';position:absolute;bottom:-10px;left:34px;border:10px solid transparent;border-top-color:#fff;border-bottom:0;}
+.mascot-row{display:flex;align-items:flex-end;gap:12px;margin:8px 0 4px;}
+
+/* profile / pickers */
+.grid{display:grid;gap:10px;}
+.grid.c2{grid-template-columns:1fr 1fr;}
+.grid.c3{grid-template-columns:repeat(3,1fr);}
+.pick{
+  background:#fff;border:3px solid transparent;border-radius:20px;padding:14px 8px;text-align:center;cursor:pointer;
+  box-shadow:var(--shadow);font-weight:800;transition:transform .1s;
+}
+.pick:active{transform:scale(.96);}
+.pick .em{font-size:2.4rem;display:block;margin-bottom:4px;}
+.pick.on{border-color:var(--coral);background:#FFF3F0;}
+input.nick{
+  width:100%;font-family:'Nunito',sans-serif;font-weight:800;font-size:1.2rem;color:var(--ink);
+  border:3px solid #E8E2F7;border-radius:16px;padding:14px 16px;outline:none;text-align:center;
+}
+input.nick:focus{border-color:var(--lav);}
+.profile-item{display:flex;align-items:center;gap:12px;background:#fff;border-radius:20px;padding:12px 14px;box-shadow:var(--shadow);margin:10px 0;cursor:pointer;}
+.profile-item .em{font-size:2.2rem;}
+.profile-item .info{flex:1;}
+.profile-item .del{background:none;border:none;font-size:1.1rem;cursor:pointer;color:#c9c0e2;padding:6px;}
+
+/* progress */
+.pbar{background:#EFEAFA;border-radius:999px;height:22px;overflow:hidden;position:relative;}
+.pbar .fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--sunny),var(--coral));transition:width .6s ease;min-width:8px;}
+.pbar .lbl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:800;color:var(--ink);}
+.shelf{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:10px;}
+.prize{background:#FFF9EC;border-radius:18px;padding:14px 10px;text-align:center;border:2px solid #F5E3B8;}
+.prize .em{font-size:2.6rem;display:block;}
+.prize.locked{background:#F3F1F8;border-color:#E3DEF1;}
+.prize.locked .em{filter:grayscale(1);opacity:.45;}
+.prize .nm{font-weight:800;font-size:.9rem;margin-top:4px;}
+.prize .need{font-size:.78rem;color:var(--ink-soft);font-weight:700;}
+.cookiebox{display:flex;align-items:center;justify-content:center;gap:10px;background:#FFF3D6;border-radius:18px;padding:12px;font-weight:800;font-size:1.1rem;border:2px solid #F1DCA1;}
+
+/* game */
+.taskdots{display:flex;gap:8px;justify-content:center;margin:6px 0 2px;}
+.taskdots i{width:12px;height:12px;border-radius:50%;background:#E3DDF3;}
+.taskdots i.done{background:var(--mint);}
+.taskdots i.cur{background:var(--sunny);transform:scale(1.25);}
+.qtext{font-size:1.25rem;font-weight:800;text-align:center;margin:10px 0;}
+.board{text-align:center;font-size:2.4rem;line-height:1.5;margin:8px 0;word-spacing:6px;}
+.board .cell{display:inline-block;min-width:1.4em;}
+.mgrid{display:grid;grid-template-columns:repeat(3,64px);gap:8px;justify-content:center;font-size:2rem;}
+.mgrid div{background:#F6F3FD;border-radius:14px;display:flex;align-items:center;justify-content:center;height:64px;}
+.opts{display:grid;gap:12px;margin-top:14px;}
+.opts.c2{grid-template-columns:1fr 1fr;}
+.opt{
+  background:#fff;border:3px solid #E8E2F7;border-radius:20px;padding:16px 10px;font-size:1.9rem;cursor:pointer;
+  font-family:'Nunito',sans-serif;font-weight:800;color:var(--ink);transition:transform .1s;text-align:center;
+}
+.opt.text{font-size:1.15rem;padding:16px 12px;}
+.opt:active{transform:scale(.96);}
+.opt.good{border-color:var(--mint);background:#E9FBF1;animation:pop .4s ease;}
+.opt.bad{border-color:var(--coral);background:#FFEFEF;animation:shake .4s ease;}
+.timerbar{height:10px;background:#EFEAFA;border-radius:999px;overflow:hidden;margin:10px auto;max-width:260px;}
+.timerbar i{display:block;height:100%;background:var(--lav);border-radius:999px;animation:drain linear forwards;}
+.say{background:#FFF3D6;border:2px solid #F1DCA1;border-radius:12px;font-size:1.05rem;cursor:pointer;padding:5px 10px;vertical-align:middle;}
+.say:active{transform:scale(.92);}
+select.voice{width:100%;font-family:'Nunito',sans-serif;font-weight:700;font-size:.95rem;padding:12px;border-radius:14px;border:3px solid #E8E2F7;color:var(--ink);background:#fff;margin-top:8px;}
+
+/* celebration */
+.celebrate{text-align:center;padding:26px 16px;}
+.bigprize{font-size:5rem;animation:pop .6s ease;}
+.plusone{font-size:1.5rem;font-weight:800;color:var(--mint-dark);animation:rise 1.4s ease forwards;display:inline-block;}
+.confetti i{position:fixed;top:-24px;width:10px;height:16px;z-index:50;border-radius:3px;animation:fall linear forwards;pointer-events:none;}
+
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes dance{
+  0%{transform:rotate(-14deg) translateY(0)}
+  25%{transform:rotate(0deg) translateY(-18px) scale(1.12)}
+  50%{transform:rotate(14deg) translateY(0)}
+  75%{transform:rotate(0deg) translateY(-18px) scale(1.12)}
+  100%{transform:rotate(-14deg) translateY(0)}
+}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+@keyframes rise{0%{opacity:0;transform:translateY(16px)}30%{opacity:1}100%{opacity:0;transform:translateY(-30px)}}
+@keyframes fall{to{transform:translateY(112vh) rotate(720deg)}}
+@keyframes drain{from{width:100%}to{width:0}}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none !important;transition:none !important;}
+}
+@media (max-width:380px){
+  .board{font-size:2rem;}
+  .opt{font-size:1.6rem;}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+'use strict';
+/* ---------- storage ---------- */
+const KEY='logika_kvest_v1';
+const TOTAL=100;
+let db=load();
+function load(){
+  try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.profiles)){d.mute=!!d.mute;d.voice=d.voice||'';return d;}}catch(e){}
+  return {profiles:[],current:null,mute:false,voice:''};
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db));}catch(e){}}
+function cur(){return db.profiles.find(p=>p.id===db.current)||null;}
+
+/* ---------- const data ---------- */
+const MASCOTS=[
+ {e:'🐱',n:'Мурчик'},{e:'🐰',n:'Стрибунець'},{e:'🐶',n:'Дружок'},
+ {e:'🦊',n:'Хитрик'},{e:'🐼',n:'Бамбучик'},{e:'🦄',n:'Райдужка'}
+];
+const AGES=[
+ {id:'kids',e:'🧸',n:'Малюки',sub:'3–6 років'},
+ {id:'smart',e:'🚀',n:'Розумники',sub:'7–12 років'}
+];
+const MILE=[
+ {at:5,e:'🍬',n:'Цукерка'},
+ {at:20,e:'🎂',n:'Тортик'},
+ {at:50,e:'💻',n:'Чарівний планшет'},
+ {at:100,e:'📱',n:'Золотий телефон'}
+];
+const PRAISE=['Молодець!','Так тримати!','Ти супер!','Вау, чудово!','Оце так розумник!','Ідеально!','Блискуче!'];
+const OOPS=['Ой, спробуй ще!','Майже! Подумай ще разок.','Не хвилюйся, спробуй знову!','Хм, а може інший варіант?'];
+const HELLO=['Привіт! Готовий пограти?','Я скучив! Розімнемо мозок?','Сьогодні гарний день для перемог!','Вперед до нових нагород!','Порозгадуємо загадки?'];
+const CONFC=['#FF6B6B','#FFC93C','#4CD98A','#B79CFF','#5AC8FA','#FF9F68'];
+
+/* ---------- rng & helpers ---------- */
+function mulberry(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function ri(r,a,b){return a+Math.floor(r()*(b-a+1));}
+function pk(r,arr){return arr[Math.floor(r()*arr.length)];}
+function sh(r,arr){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function rnd(arr){return arr[Math.floor(Math.random()*arr.length)];}
+
+/* ---------- sound ---------- */
+let AC=null;
+function beep(f,d,type,when){
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    const o=AC.createOscillator(),g=AC.createGain();
+    o.type=type||'sine';o.frequency.value=f;
+    const t=AC.currentTime+(when||0);
+    g.gain.setValueAtTime(0.10,t);
+    g.gain.exponentialRampToValueAtTime(0.001,t+d);
+    o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d);
+  }catch(e){}
+}
+function sndGood(){beep(660,.12);beep(880,.16,'sine',.1);}
+function sndBad(){beep(180,.25,'triangle');}
+function sndWin(){[523,659,784,1047].forEach((f,i)=>beep(f,.2,'sine',i*.12));}
+
+/* ---------- speech (Web Speech API) ---------- */
+const EMONAMES={
+ '🍎':'яблучко','🍌':'банан','🍇':'виноград','🍓':'полуничка','🍊':'апельсин','🍐':'грушка','🍉':'кавун','🍒':'вишеньки',
+ '🐱':'котик','🐶':'песик','🐰':'зайчик','🦊':'лисичка','🐻':'ведмедик','🐼':'панда','🐸':'жабка','🦁':'левеня',
+ '🚗':'машинка','🚌':'автобус','🚕':'таксі','🚑':'швидка допомога','🚒':'пожежна машина','🚜':'трактор','✈️':'літачок','🚂':'потяг',
+ '🐟':'рибка','🐬':'дельфін','🦀':'краб','🐙':'восьминіг','🦈':'акула','🐳':'кит',
+ '🐝':'бджілка','🦋':'метелик','🐞':'сонечко','🐜':'мурашка','🐌':'равлик',
+ '🌸':'квіточка','🌻':'соняшник','🌷':'тюльпан','🌹':'троянда','🌼':'ромашка',
+ '🍕':'піца','🍔':'бургер','🍟':'картопля фрі','🌭':'хот-дог','🥞':'млинці','🧀':'сир',
+ '🧸':'ведмежатко','⚽':'м\u02BCячик','🎈':'кулька','🪁':'повітряний змій','🎲':'кубик','🚀':'ракета',
+ '🔴':'','🟢':'','🔵':'','🟡':'','🟣':'','🟠':'','❓':''
+};
+const hasTTS=('speechSynthesis' in window);
+let VOICES=[];
+function loadVoices(){
+  try{VOICES=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.toLowerCase().indexOf('uk')===0);}catch(e){VOICES=[];}
+}
+if(hasTTS){loadVoices();try{speechSynthesis.onvoiceschanged=loadVoices;}catch(e){}}
+function pickVoice(){
+  if(!VOICES.length)return null;
+  let v=VOICES.find(x=>x.name===db.voice);
+  if(v)return v;
+  return VOICES.find(x=>/lesya|milena|katya|Ганна|female|жін/i.test(x.name))
+      || VOICES.find(x=>/google/i.test(x.name))
+      || VOICES[0];
+}
+function speakable(t){
+  t=String(t).replace(/<br\s*\/?>/gi,'. ').replace(/<[^>]*>/g,' ');
+  for(const k in EMONAMES)t=t.split(k).join(EMONAMES[k]?' '+EMONAMES[k]+' ':' ');
+  t=t.split(' + ').join(' плюс ').split(' = ').join(' дорівнює ');
+  return t.replace(/\s+/g,' ').trim();
+}
+function speak(text){
+  if(db.mute||!hasTTS)return;
+  const s=speakable(text);
+  if(!s)return;
+  try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(s);
+    u.lang='uk-UA';u.rate=0.95;u.pitch=1.15;
+    const v=pickVoice();if(v)u.voice=v;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+/* ---------- confetti ---------- */
+function confetti(){
+  const c=document.createElement('div');c.className='confetti';
+  for(let i=0;i<70;i++){
+    const p=document.createElement('i');
+    p.style.left=(Math.random()*100)+'%';
+    p.style.background=CONFC[i%CONFC.length];
+    p.style.animationDelay=(Math.random()*0.9)+'s';
+    p.style.animationDuration=(2+Math.random()*2)+'s';
+    c.appendChild(p);
+  }
+  document.body.appendChild(c);
+  setTimeout(()=>c.remove(),4600);
+}
+
+/* ---------- emoji pools ---------- */
+const POOLS={
+  fruits:['🍎','🍌','🍇','🍓','🍊','🍐','🍉','🍒'],
+  animals:['🐱','🐶','🐰','🦊','🐻','🐼','🐸','🦁'],
+  vehicles:['🚗','🚌','🚕','🚑','🚒','🚜','✈️','🚂'],
+  sea:['🐟','🐬','🦀','🐙','🦈','🐳'],
+  insects:['🐝','🦋','🐞','🐜','🐌'],
+  flowers:['🌸','🌻','🌷','🌹','🌼'],
+  food:['🍕','🍔','🍟','🌭','🥞','🧀'],
+  toys:['🧸','⚽','🎈','🪁','🎲','🚀']
+};
+const POOLNAMES=Object.keys(POOLS);
+const COLORS=[
+ {e:'🔴',n:'червоний'},{e:'🟢',n:'зелений'},{e:'🔵',n:'синій'},
+ {e:'🟡',n:'жовтий'},{e:'🟣',n:'фіолетовий'},{e:'🟠',n:'помаранчевий'}
+];
+const WORDSETS=[
+ ['стіл','стілець','шафа','ліжко','диван'],
+ ['яблуко','банан','груша','слива','вишня'],
+ ['кіт','пес','корова','коза','кінь'],
+ ['автобус','потяг','літак','човен','трамвай'],
+ ['лікар','вчитель','кухар','пілот','будівельник'],
+ ['червоний','синій','зелений','жовтий','білий'],
+ ['зима','весна','літо','осінь'],
+ ['футбол','хокей','теніс','плавання','бокс'],
+ ['ложка','виделка','ніж','тарілка','чашка'],
+ ['дуб','береза','клен','сосна','верба']
+];
+const NAMES=['Аня','Тарас','Оля','Максим','Соня','Іван','Марійка','Богдан'];
+const THINGS=['цукерок','наліпок','іграшок','кульок','книжок'];
+
+/* ================= YOUNG (3-6) tasks ================= */
+function genYoung(level,r,used){
+  const t=level<=20?0:(level<=60?1:2);
+  const types=['odd','pattern','count','same','more','color','big'].filter(x=>!used.includes(x));
+  const type=pk(r,types);
+  used.push(type);
+  if(type==='odd'){
+    const [a,b]=sh(r,POOLNAMES);
+    const n=3+t;
+    const items=sh(r,POOLS[a]).slice(0,n);
+    const odd=pk(r,POOLS[b]);
+    const all=sh(r,items.concat([odd]));
+    return {q:'Знайди зайвий малюнок!',opts:all.map(e=>({l:e,ok:e===odd}))};
+  }
+  if(type==='pattern'){
+    const pool=sh(r,POOLS[pk(r,POOLNAMES)]);
+    const unitLen=t===0?2:(t===1?2+ri(r,0,1):3);
+    const unit=pool.slice(0,unitLen);
+    // show unit twice + beginning of third repeat, ask for the next element
+    const shown=unit.concat(unit).concat(unit.slice(0,unitLen-1));
+    const ans=unit[shown.length%unitLen];
+    const distract=pool.slice(unitLen,unitLen+3).filter(e=>e!==ans);
+    const opts=sh(r,[ans].concat(distract.slice(0,2+ (t>0?1:0))));
+    return {q:'Що буде далі?',board:shown.map(e=>'<span class="cell">'+e+'</span>').join('')+'<span class="cell">❓</span>',
+      opts:opts.map(e=>({l:e,ok:e===ans}))};
+  }
+  if(type==='count'){
+    const em=pk(r,POOLS[pk(r,POOLNAMES)]);
+    const n=ri(r,2,4+t*3);
+    const wrong1=n+ri(r,1,2), wrong2=Math.max(1,n-ri(r,1,2));
+    let os=[n,wrong1,wrong2];
+    if(t>0)os.push(n+3);
+    os=sh(r,[...new Set(os)]);
+    return {q:'Порахуй! Скільки тут '+em+'?',say:'Порахуй! Скільки тут малюнків?',board:Array(n).fill(em).join(' '),
+      opts:os.map(x=>({l:String(x),ok:x===n,text:true}))};
+  }
+  if(type==='same'){
+    const pool=sh(r,POOLS[pk(r,POOLNAMES)]);
+    const target=pool[0];
+    const opts=sh(r,pool.slice(0,4+(t>0?1:0)));
+    return {q:'Знайди такий самий!',board:'<span style="font-size:3.4rem">'+target+'</span>',
+      opts:opts.map(e=>({l:e,ok:e===target}))};
+  }
+  if(type==='more'){
+    const em1=pk(r,POOLS.fruits),em2=pk(r,POOLS.animals);
+    let n1=ri(r,2,4+t*2),n2=ri(r,2,4+t*2);
+    if(n1===n2)n2=n1+1;
+    const askLess=t===2&&r()<0.5;
+    const q=askLess?'Де МЕНШЕ малюнків?':'Де БІЛЬШЕ малюнків?';
+    const ok1=askLess?(n1<n2):(n1>n2);
+    return {q:q,opts:[
+      {l:Array(n1).fill(em1).join(' '),ok:ok1},
+      {l:Array(n2).fill(em2).join(' '),ok:!ok1}
+    ],cols:1};
+  }
+  if(type==='color'){
+    const cs=sh(r,COLORS).slice(0,3+t);
+    const target=pk(r,cs);
+    return {q:'Натисни на '+target.n+' кружечок!',
+      opts:cs.map(c=>({l:c.e,ok:c.e===target.e}))};
+  }
+  // big
+  const em=pk(r,POOLS[pk(r,POOLNAMES)]);
+  const askSmall=t>0&&r()<0.5;
+  const sizes=sh(r,[1.4,2.2,3.2].concat(t===2?[0.9]:[]));
+  const extreme=askSmall?Math.min(...sizes):Math.max(...sizes);
+  return {q:askSmall?'Де НАЙМЕНШИЙ?':'Де НАЙБІЛЬШИЙ?',
+    opts:sizes.map(s=>({l:'<span style="font-size:'+s+'rem;line-height:1">'+em+'</span>',ok:s===extreme}))};
+}
+
+/* ================= OLDER (7-12) tasks ================= */
+function genOlder(level,r,used){
+  const t=level<=20?0:(level<=60?1:2);
+  const types=['seq','oddnum','oddword','logic','matrix','emath','balance','memory'].filter(x=>!used.includes(x));
+  const type=pk(r,types);
+  used.push(type);
+  if(type==='seq'){
+    const kind=pk(r,t===0?['arith','arith','down']:(t===1?['arith','down','grow','geo']:['grow','geo','arith2','down']));
+    let seq=[],ans;
+    if(kind==='arith'){const s=ri(r,1,9),d=ri(r,2,4+t*3);seq=[s,s+d,s+2*d,s+3*d];ans=s+4*d;}
+    else if(kind==='down'){const d=ri(r,2,4+t*2),s=ri(r,30+t*20,60+t*30);seq=[s,s-d,s-2*d,s-3*d];ans=s-4*d;}
+    else if(kind==='geo'){const s=ri(r,1,3+t);seq=[s,s*2,s*4,s*8];ans=s*16;}
+    else if(kind==='grow'){const s=ri(r,1,6);seq=[s,s+1,s+3,s+6];ans=s+10;}
+    else {const s=ri(r,2,6),d1=ri(r,2,4),d2=d1+ri(r,2,3);seq=[s,s+d1,s+d1+d2,s+2*d1+d2];ans=s+2*d1+2*d2;}
+    const os=sh(r,[...new Set([ans,ans+ri(r,1,3),ans-ri(r,1,3),ans+ri(r,4,7)])]).slice(0,4);
+    if(!os.includes(ans))os[0]=ans;
+    return {q:'Продовж послідовність:',board:seq.join(', ')+', <b>?</b>',
+      opts:sh(r,os).map(x=>({l:String(x),ok:x===ans,text:true}))};
+  }
+  if(type==='oddnum'){
+    const kind=t===2&&r()<0.5?'x3':'even';
+    let odd,fits;
+    if(kind==='even'){
+      const useEven=r()<0.5;
+      fits=()=>(ri(r,1,9+t*5)*2)+(useEven?0:1);
+      odd=(ri(r,1,9+t*5)*2)+(useEven?1:0);
+    }else{
+      fits=()=>ri(r,1,8)*3;
+      odd=ri(r,1,8)*3+pk(r,[1,2]);
+    }
+    const items=new Set();
+    let guard=0;
+    while(items.size<4&&guard++<200){const v=fits();if(v!==odd)items.add(v);}
+    const all=sh(r,[...items].concat([odd]));
+    return {q:'Яке число зайве?',opts:all.map(x=>({l:String(x),ok:x===odd,text:true}))};
+  }
+  if(type==='oddword'){
+    const idx=ri(r,0,WORDSETS.length-1);
+    let j=ri(r,0,WORDSETS.length-1);if(j===idx)j=(j+1)%WORDSETS.length;
+    const items=sh(r,WORDSETS[idx]).slice(0,3+ (t>0?1:0));
+    const odd=pk(r,WORDSETS[j]);
+    const all=sh(r,items.concat([odd]));
+    return {q:'Яке слово зайве?',opts:all.map(w=>({l:esc(w),ok:w===odd,text:true})),cols:1};
+  }
+  if(type==='logic'){
+    const n=t===2?4:3;
+    const names=sh(r,NAMES).slice(0,n);
+    const thing=pk(r,THINGS);
+    let sents=[];
+    for(let i=0;i<n-1;i++)sents.push('У '+names[i]+' більше '+thing+', ніж у '+names[i+1]+'.');
+    const askMin=t>0&&r()<0.5;
+    const ansName=askMin?names[n-1]:names[0];
+    const q=sents.join(' ')+' У кого '+(askMin?'найменше':'найбільше')+' '+thing+'?';
+    return {q:q,qsmall:true,opts:sh(r,names).map(nm=>({l:esc(nm),ok:nm===ansName,text:true})),cols:1};
+  }
+  if(type==='matrix'){
+    const pool=sh(r,POOLS[pk(r,POOLNAMES)]);
+    const e=pool.slice(0,3);
+    const p=sh(r,[0,1,2]);
+    const rows=[[e[p[0]],e[p[1]],e[p[2]]],[e[p[2]],e[p[0]],e[p[1]]],[e[p[1]],e[p[2]],e[p[0]]]];
+    const ans=rows[2][2];
+    const cells=[];
+    for(let i=0;i<3;i++)for(let j=0;j<3;j++)cells.push((i===2&&j===2)?'❓':rows[i][j]);
+    const os=sh(r,e);
+    return {q:'Який малюнок замість ❓?',
+      board:'<div class="mgrid">'+cells.map(c=>'<div>'+c+'</div>').join('')+'</div>',
+      opts:os.map(x=>({l:x,ok:x===ans}))};
+  }
+  if(type==='emath'){
+    const A=pk(r,POOLS.fruits),B=pk(r,POOLS.toys);
+    const a=ri(r,2,5+t*2),b=ri(r,1,6+t*2);
+    const lines=[A+' + '+A+' = '+(2*a),A+' + '+B+' = '+(a+b)];
+    let q,ans;
+    if(t<2){q=B+' = ?';ans=b;}
+    else{q=B+' + '+B+' = ?';ans=2*b;}
+    const os=sh(r,[...new Set([ans,ans+1,Math.max(0,ans-1),ans+2])]).slice(0,4);
+    if(!os.includes(ans))os[0]=ans;
+    return {q:'Розгадай ребус!',board:lines.join('<br>')+'<br><b>'+q+'</b>',
+      opts:sh(r,os).map(x=>({l:String(x),ok:x===ans,text:true}))};
+  }
+  if(type==='balance'){
+    const A=pk(r,POOLS.fruits),B=pk(r,POOLS.sea);
+    const k=ri(r,2,2+t);
+    const m=ri(r,2,3+t);
+    const ans=k*m;
+    const os=sh(r,[...new Set([ans,ans+k,Math.max(1,ans-k),ans+1])]).slice(0,4);
+    if(!os.includes(ans))os[0]=ans;
+    return {q:'Скільки '+B+' потрібно?',
+      board:A+' = '+Array(k).fill(B).join('')+'<br><b>'+Array(m).fill(A).join('')+' = ? '+B+'</b>',
+      opts:sh(r,os).map(x=>({l:String(x),ok:x===ans,text:true}))};
+  }
+  // memory
+  const [pn1,pn2]=sh(r,POOLNAMES);
+  const uniq=[...new Set(sh(r,POOLS[pn1]).concat(sh(r,POOLS[pn2])))];
+  const k=4+t;
+  const shown=uniq.slice(0,k);
+  const hidden=uniq.slice(k,k+3);
+  const askAbsent=t===2&&r()<0.5;
+  let opts;
+  if(askAbsent){
+    const absent=hidden[0];
+    opts=sh(r,shown.slice(0,3).concat([absent])).map(e=>({l:e,ok:e===absent}));
+  }else{
+    const target=pk(r,shown);
+    opts=sh(r,hidden.slice(0,3).concat([target])).map(e=>({l:e,ok:e===target}));
+  }
+  return {type:'memory',memo:shown,
+    q:askAbsent?'Якого малюнка НЕ було?':'Який із цих малюнків ти бачив?',
+    opts:opts};
+}
+
+/* ================= screens ================= */
+const app=document.getElementById('app');
+let tmpName='',tmpAge=null,tmpMascot=null;
+let G=null;
+
+function goStart(){
+  if(db.profiles.length===0){goCreate();return;}
+  app.innerHTML=
+    '<div class="center" style="margin-top:20px">'+
+      '<div class="mascot">🧠</div>'+
+      '<h1>Логіка-Квест</h1>'+
+      '<p class="muted">Хто сьогодні грає?</p>'+
+    '</div>'+
+    db.profiles.map((p,i)=>{
+      return '<div class="profile-item" onclick="selProfile('+i+')">'+
+        '<span class="em">'+p.mascot+'</span>'+
+        '<div class="info"><b>'+esc(p.name)+'</b><br><span class="muted small">'+(p.age==='kids'?'🧸 Малюки':'🚀 Розумники')+' • рівень '+p.done+' із '+TOTAL+'</span></div>'+
+        '<button class="del" onclick="delProfile(event,'+i+')">✕</button>'+
+      '</div>';
+    }).join('')+
+    '<button class="btn lav" onclick="goCreate()">＋ Новий гравець</button>';
+}
+window.selProfile=function(i){db.current=db.profiles[i].id;save();goHome();};
+window.delProfile=function(ev,i){
+  ev.stopPropagation();
+  if(confirm('Видалити гравця «'+db.profiles[i].name+'» разом із прогресом?')){
+    db.profiles.splice(i,1);save();goStart();
+  }
+};
+
+function goCreate(){
+  tmpName='';tmpAge=null;tmpMascot=null;
+  app.innerHTML=
+    '<div class="center" style="margin-top:14px"><div class="mascot">🧠</div><h1>Логіка-Квест</h1></div>'+
+    '<div class="card">'+
+      '<h2>1. Як тебе звати?</h2>'+
+      '<input class="nick" id="nick" maxlength="14" placeholder="Твій нікнейм" oninput="tmpName=this.value">'+
+    '</div>'+
+    '<div class="card">'+
+      '<h2>2. Обери свою команду</h2>'+
+      '<div class="grid c2">'+AGES.map((a,i)=>
+        '<div class="pick" id="age'+i+'" onclick="pickAge('+i+')"><span class="em">'+a.e+'</span>'+a.n+'<br><span class="muted small">'+a.sub+'</span></div>'
+      ).join('')+'</div>'+
+    '</div>'+
+    '<div class="card">'+
+      '<h2>3. Обери друга-помічника</h2>'+
+      '<div class="grid c3">'+MASCOTS.map((m,i)=>
+        '<div class="pick" id="mas'+i+'" onclick="pickMascot('+i+')"><span class="em">'+m.e+'</span><span class="small">'+m.n+'</span></div>'
+      ).join('')+'</div>'+
+    '</div>'+
+    '<button class="btn mint big" onclick="createProfile()">Почати пригоду! 🎉</button>'+
+    (db.profiles.length?'<button class="btn ghost" onclick="goStart()">← Назад</button>':'');
+}
+window.pickAge=function(i){tmpAge=AGES[i].id;AGES.forEach((a,j)=>document.getElementById('age'+j).classList.toggle('on',j===i));};
+window.pickMascot=function(i){tmpMascot=MASCOTS[i].e;MASCOTS.forEach((m,j)=>document.getElementById('mas'+j).classList.toggle('on',j===i));};
+window.createProfile=function(){
+  const name=(tmpName||'').trim();
+  if(!name){alert('Напиши свій нікнейм 🙂');return;}
+  if(!tmpAge){alert('Обери команду 🧸 або 🚀');return;}
+  if(!tmpMascot){alert('Обери друга-помічника 🐱');return;}
+  const p={id:Date.now(),name:name,age:tmpAge,mascot:tmpMascot,done:0};
+  db.profiles.push(p);db.current=p.id;save();goHome();
+};
+
+function shelfHtml(p){
+  return '<div class="shelf">'+MILE.map(m=>{
+    const got=p.done>=m.at;
+    return '<div class="prize'+(got?'':' locked')+'"><span class="em">'+m.e+'</span>'+
+      '<div class="nm">'+m.n+(got?' ✅':'')+'</div>'+
+      '<div class="need">'+(got?'здобуто!':'за '+m.at+' рівнів')+'</div></div>';
+  }).join('')+'</div>';
+}
+
+function goHome(){
+  const p=cur();if(!p){goStart();return;}
+  const pct=Math.round(p.done/TOTAL*100);
+  const finished=p.done>=TOTAL;
+  app.innerHTML=
+    '<div class="topbar">'+
+      '<div class="chip"><span class="em">'+p.mascot+'</span>'+esc(p.name)+'</div>'+
+      '<div class="chip">🍪 '+p.done+'</div>'+
+    '</div>'+
+    '<div class="mascot-row"><span class="mascot sm">'+p.mascot+'</span>'+
+      '<div class="bubble">'+(finished?'Ти пройшов УСЮ гру! Ти легенда! 🏆':rnd(HELLO))+'</div></div>'+
+    '<div class="card">'+
+      '<h2>Твій шлях</h2>'+
+      '<div class="pbar"><div class="fill" style="width:'+Math.max(3,pct)+'%"></div><div class="lbl">'+p.done+' / '+TOTAL+' рівнів</div></div>'+
+      (finished
+        ?'<button class="btn sunny big" onclick="startLevel(0,true)">Грати улюблені рівні 🎲</button>'
+        :'<button class="btn mint big" onclick="startLevel('+(p.done+1)+',false)">Грати! Рівень '+(p.done+1)+' ▶</button>')+
+    '</div>'+
+    '<div class="card">'+
+      '<h2>Мої нагороди</h2>'+
+      '<div class="cookiebox">🍪 × '+p.done+' <span class="muted small">(по одному за кожен рівень)</span></div>'+
+      shelfHtml(p)+
+    '</div>'+
+    voiceCardHtml()+
+    '<button class="btn ghost" onclick="goStart()">👥 Змінити гравця</button>';
+}
+window.goHome=goHome;
+
+function voiceCardHtml(){
+  if(!hasTTS)return '';
+  let inner;
+  if(db.mute){
+    inner='<button class="btn ghost" onclick="toggleMute()">🔇 Озвучка вимкнена — увімкнути</button>';
+  }else{
+    inner='<button class="btn sunny" onclick="toggleMute()">🔊 Озвучка увімкнена</button>';
+    if(VOICES.length>1){
+      inner+='<select class="voice" onchange="chooseVoice(this.value)">'+
+        VOICES.map(v=>'<option value="'+esc(v.name)+'"'+((pickVoice()||{}).name===v.name?' selected':'')+'>'+esc(v.name)+'</option>').join('')+
+      '</select>';
+    }else if(VOICES.length===0){
+      inner+='<p class="muted small">На цьому пристрої поки немає українського голосу. На iPhone/iPad: Параметри → Універсальний доступ → Вимовлений текст → Голоси → Українська → Lesya. У Chrome голос зазвичай є одразу.</p>';
+    }
+  }
+  return '<div class="card"><h2>Озвучка 🗣️</h2>'+inner+'</div>';
+}
+window.toggleMute=function(){db.mute=!db.mute;save();if(!db.mute)speak('Привіт! Я допомагатиму тобі у грі!');goHome();};
+window.chooseVoice=function(name){db.voice=name;save();speak('Привіт! Тепер я говорю ось так!');};
+
+/* ---------- game flow ---------- */
+window.startLevel=function(level,practice){
+  const p=cur();if(!p)return;
+  if(practice||level===0){level=ri(mulberry(Date.now()),1,TOTAL);practice=true;}
+  const seed=level*1000+(p.age==='kids'?7:13);
+  const r=mulberry(seed);
+  const used=[];
+  const gen=p.age==='kids'?genYoung:genOlder;
+  const tasks=[gen(level,r,used),gen(level,r,used),gen(level,r,used)];
+  G={level:level,practice:!!practice,tasks:tasks,ti:0,locked:false,memPhase:0};
+  renderTask();
+};
+
+function renderTask(){
+  const p=cur();const t=G.tasks[G.ti];
+  const dots='<div class="taskdots">'+G.tasks.map((x,i)=>
+    '<i class="'+(i<G.ti?'done':(i===G.ti?'cur':''))+'"></i>').join('')+'</div>';
+  const head=
+    '<div class="topbar">'+
+      '<button class="iconbtn" onclick="goHome()">🏠</button>'+
+      '<div class="chip">Рівень '+G.level+(G.practice?' 🎲':'')+'</div>'+
+      '<div class="chip">🍪 '+p.done+'</div>'+
+    '</div>'+dots;
+
+  if(t.type==='memory'&&G.memPhase===0){
+    G.memPhase=1;G.locked=true;
+    G.say='Запам\u02BCятай малюнки!';
+    app.innerHTML=head+
+      '<div class="card center">'+
+        '<div class="qtext">Запам\u02BCятай малюнки! 👀 <button class="say" onclick="sayQ()">🔊</button></div>'+
+        '<div class="board">'+t.memo.join(' ')+'</div>'+
+        '<div class="timerbar"><i style="animation-duration:3.5s"></i></div>'+
+      '</div>'+
+      '<div class="mascot-row"><span class="mascot sm" id="mas">'+p.mascot+'</span>'+
+      '<div class="bubble" id="bub">Дивись уважно!</div></div>';
+    if(p.age==='kids')setTimeout(function(){speak(G.say);},120);
+    setTimeout(function(){if(G&&G.memPhase===1){G.memPhase=2;G.locked=false;renderTask();}},3600);
+    return;
+  }
+
+  const cols=t.cols===1?'':' c2';
+  G.say=t.say||(t.q+(t.board&&!t.board.includes('mgrid')?'. '+t.board:''));
+  app.innerHTML=head+
+    '<div class="card">'+
+      '<div class="qtext"'+(t.qsmall?' style="font-size:1.05rem"':'')+'>'+t.q+' <button class="say" onclick="sayQ()">🔊</button></div>'+
+      (t.board?'<div class="board">'+t.board+'</div>':'')+
+      '<div class="opts'+cols+'">'+t.opts.map((o,i)=>
+        '<button class="opt'+(o.text?' text':'')+'" id="opt'+i+'" onclick="answer('+i+')">'+o.l+'</button>'
+      ).join('')+'</div>'+
+    '</div>'+
+    '<div class="mascot-row"><span class="mascot sm" id="mas">'+p.mascot+'</span>'+
+    '<div class="bubble" id="bub">Ти зможеш!</div></div>';
+  G.locked=false;
+  if(p.age==='kids')setTimeout(function(){speak(G.say);},120);
+}
+window.sayQ=function(){if(G&&G.say)speak(G.say);};
+
+window.answer=function(i){
+  if(!G||G.locked)return;
+  const t=G.tasks[G.ti];
+  const btn=document.getElementById('opt'+i);
+  const bub=document.getElementById('bub');
+  const mas=document.getElementById('mas');
+  if(t.opts[i].ok){
+    G.locked=true;
+    btn.classList.add('good');sndGood();
+    const ph=rnd(PRAISE);
+    if(bub)bub.textContent=ph;
+    if(mas)mas.classList.add('dance');
+    if(cur().age==='kids')speak(ph);
+    setTimeout(function(){
+      G.ti++;G.memPhase=0;
+      if(G.ti>=G.tasks.length)finishLevel();else renderTask();
+    },900);
+  }else{
+    btn.classList.add('bad');sndBad();
+    const ph=rnd(OOPS);
+    if(bub)bub.textContent=ph;
+    if(cur().age==='kids')speak(ph);
+    setTimeout(function(){btn.classList.remove('bad');},450);
+  }
+};
+
+function finishLevel(){
+  const p=cur();
+  let milestone=null,gained=false;
+  if(!G.practice&&G.level===p.done+1){
+    p.done=G.level;gained=true;save();
+    milestone=MILE.find(m=>m.at===G.level)||null;
+  }
+  sndWin();confetti();
+  const phrase=milestone?'НЕЙМОВІРНО! Ти здобув нагороду!':rnd(PRAISE);
+  if(p.age==='kids'){
+    let sayText='Рівень пройдено! '+phrase;
+    if(milestone)sayText+=' Твоя нагорода: '+milestone.n+'!';
+    setTimeout(function(){speak(sayText);},400);
+  }
+  app.innerHTML=
+    '<div class="celebrate">'+
+      '<span class="mascot dance" style="font-size:5.5rem">'+p.mascot+'</span>'+
+      '<h1>Рівень '+G.level+' пройдено!</h1>'+
+      (gained?'<div class="plusone">+1 🍪</div>':'<p class="muted">Тренування — сила! 💪</p>')+
+      (milestone?'<div class="card center"><div class="bigprize">'+milestone.e+'</div>'+
+        '<h2>Нова нагорода: '+milestone.n+'!</h2>'+
+        '<p class="muted">Ти пройшов '+milestone.at+' рівнів!</p></div>':'')+
+      '<div class="bubble" style="margin-top:10px">'+phrase+'</div>'+
+      '<div style="margin-top:20px">'+
+        (p.done<TOTAL
+          ?'<button class="btn mint big" onclick="startLevel('+(p.done+1)+',false)">Наступний рівень ▶</button>'
+          :'<button class="btn sunny big" onclick="startLevel(0,true)">Грати ще 🎲</button>')+
+        '<button class="btn ghost" onclick="goHome()">🏠 На головну</button>'+
+      '</div>'+
+    '</div>';
+}
+
+/* ---------- boot ---------- */
+if(cur())goHome();else goStart();
+
+</script>
+</body>
+</html>
